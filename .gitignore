@@ -1,0 +1,94 @@
+
+# ==========================================
+# NODE MODULES
+# ==========================================
+node_modules/
+.pnp/
+.pnp.js
+
+# ==========================================
+# ENVIRONMENT VARIABLES
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# BUILD OUTPUT
+# ==========================================
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# ==========================================
+# LOG FILES
+# ==========================================
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+
+# ==========================================
+# IDE / EDITORS
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# OPERATING SYSTEM
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# ANDROID / CAPACITOR
+# ==========================================
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+
+# Keep Gradle wrapper files
+!android/gradle/wrapper/gradle-wrapper.jar
+
+# Keep Android source, configuration and resources
+!android/app/src/
+!android/app/build.gradle
+!android/build.gradle
+!android/settings.gradle
+!android/gradle.properties
+!android/gradlew
+!android/gradlew.bat
+!android/gradle/
+
+# ==========================================
+# TESTING
+# ==========================================
+.nyc_output/
+playwright-report/
+test-results/
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+*.tmp
+*.temp
+.cache/
+.temp/
+
+# ==========================================
+# GENERATED APK / AAB
+# ==========================================
+*.apk
+*.aab
