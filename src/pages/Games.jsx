@@ -9,8 +9,10 @@ import { fmtDate } from '../utils/helpers';
 
 export const fmtRound = (r) => {
   const n = r?.round ?? r?.roundNumber ?? r?.rounds?.length;
-  return n ? `Round ${n}/${r.totalRounds ?? 6}` : '-';
+  return n ? `Round ${n}` : '-';
 };
+export const fmtRb = (rb) => (rb ? `A ${rb.A?.red ?? 0}R/${rb.A?.black ?? 0}B - B ${rb.B?.red ?? 0}R/${rb.B?.black ?? 0}B` : '-');
+export const fmtEnd = (g) => (g?.matchStatus === 'COMPLETED' ? `Completed - Team ${g.winnerTeam ?? '-'} won` : g?.matchStatus === 'IN_PROGRESS' || g?.status === 'PLAYING' ? 'In progress' : (g?.status || '-'));
 export const fmtMatch = (m) => (m ? `A ${m.A ?? 0} - B ${m.B ?? 0}` : '-');
 
 export default function Games() {
@@ -33,6 +35,9 @@ export default function Games() {
     { key: 'round', label: 'Round', render: (r) => fmtRound(r) },
     { key: 'multiplier', label: 'x', render: (r) => (r.multiplier ? `x${r.multiplier}` : '-') },
     { key: 'score', label: 'Match score', render: (r) => fmtMatch(r.matchScore) },
+    { key: 'redBlack', label: 'Red / Black', render: (r) => fmtRb(r.redBlack) },
+    { key: 'matchStatus', label: 'Match', render: (r) => fmtEnd(r) },
+    { key: 'roundsPlayed', label: 'Rounds played', render: (r) => r.roundsPlayed ?? '-' },
     { key: 'humans', label: 'Humans / Robots', render: (r) => `${r.humans ?? '-'} / ${r.robots ?? '-'}` },
     { key: 'startedAt', label: 'Started', render: (r) => fmtDate(r.startedAt || r.createdAt) },
   ];
@@ -107,11 +112,12 @@ export function GameDetail() {
       deltaA: d.A ?? '-',
       deltaB: d.B ?? '-',
       total: res.matchScore ? `${res.matchScore.A} / ${res.matchScore.B}` : '-',
+      redBlack: fmtRb(res.redBlack),
     };
   });
   const roundTable = roundRows.length ? roundRows : roundResults.map((r) => ({
     round: r.round, dealerSeat: r.dealerSeat, bid: r.bid, declarer: r.declarerTeam, multiplier: `x${r.multiplier ?? 1}`,
-    result: r.success ? 'Made' : 'Failed', deltaA: r.gamePointsDelta?.A, deltaB: r.gamePointsDelta?.B, total: r.matchScore ? `${r.matchScore.A} / ${r.matchScore.B}` : '-',
+    result: r.success ? 'Made' : 'Failed', deltaA: r.gamePointsDelta?.A, deltaB: r.gamePointsDelta?.B, total: r.matchScore ? `${r.matchScore.A} / ${r.matchScore.B}` : '-', redBlack: fmtRb(r.redBlack),
   }));
   const doubleHistory = g.doubleHistory || [];
   const variantName = g.variant || state.rules?.variant || 'STANDARD';
@@ -133,6 +139,8 @@ export function GameDetail() {
           {' '}<Badge value={`x${multiplier}`} />
           {' '}<Badge value={variantName} />
           {' '}<span data-testid="detail-match">Match {fmtMatch(matchScore)}</span>
+          {' '}<span data-testid="detail-end">{fmtEnd(g)} - {g.roundsPlayed ?? roundResults.length} rounds played - first to +{g.winTarget ?? state.winTarget ?? 6}</span>
+          {' '}<span data-testid="detail-redblack">{fmtRb(g.redBlack ?? state.redBlack)}</span>
         </div>
         <Tabs tabs={TABS} value={tab} onChange={setTab} />
         {tab === 'overview' && (
@@ -142,7 +150,7 @@ export function GameDetail() {
             <h4>Trump & contract</h4>
             <KeyValues data={{ trump: trump ? JSON.stringify(trump) : 'not selected', contract: JSON.stringify(state.contract ?? null), currentTurnSeat: state.currentTurnSeat, dealerSeat: state.dealerSeat }} />
             <h4>Scores</h4>
-            <KeyValues data={{ teamA: JSON.stringify(state.scores?.A ?? null), teamB: JSON.stringify(state.scores?.B ?? null), match: JSON.stringify(state.matchScore ?? null) }} />
+            <KeyValues data={{ teamA: JSON.stringify(state.scores?.A ?? null), teamB: JSON.stringify(state.scores?.B ?? null), match: JSON.stringify(state.matchScore ?? null), matchStatus: g.matchStatus ?? '-', winnerTeam: g.winnerTeam ?? '-', roundsPlayed: g.roundsPlayed ?? roundResults.length, winTarget: g.winTarget ?? '-', maxRounds: g.maxRounds ?? '-', redBlack: fmtRb(g.redBlack ?? state.redBlack) }} />
           </>
         )}
         {tab === 'rounds' && <div data-testid="rounds-table"><MiniTable rows={roundTable} empty="No rounds yet" /></div>}

@@ -45,21 +45,22 @@ export default function StoreCatalog() {
   const dispatch = useDispatch();
   const { storeItems, storeStatus, storeSaving } = useSelector((s) => s.rewards);
   const [type, setType] = useState('');
+  const [rarity, setRarity] = useState('');
   useEffect(() => { dispatch(fetchStoreItems()); }, [dispatch]);
   const save = async (key, patch) => {
     const r = await dispatch(saveStoreItem({ key, patch }));
     if (saveStoreItem.fulfilled.match(r)) toast.success('Store item saved');
   };
   const types = [...new Set(storeItems.map((i) => i.type))];
-  const shown = type ? storeItems.filter((i) => i.type === type) : storeItems;
+  const shown = storeItems.filter((i) => (!type || i.type === type) && (!rarity || i.rarity === rarity));
   const enabled = storeItems.filter((i) => i.active).length;
   return (
     <>
-      <PageHeader title="Store catalog" subtitle="Price, unlock level, rarity and availability of cosmetic items. Table themes are managed in the game server."
+      <PageHeader title="Store catalog" subtitle="Price, unlock level, rarity and availability of cosmetic items. Includes card backs, card faces, suit colours and the premium table themes (built-in table themes are managed in the game server)."
         actions={<><StatusBadge value={`${enabled} enabled`} tone="success" /><StatusBadge value={`${storeItems.length - enabled} disabled`} tone="neutral" /></>} />
       {storeStatus === 'loading' && !storeItems.length ? <Card><LoadingSkeleton lines={6} /></Card> : (
         <Card title={`${shown.length} items`}
-          actions={types.length > 1 && <FilterDropdown label="Type filter" value={type} onChange={setType} allLabel="All types" options={types} />}>
+          actions={<>{types.length > 1 && <FilterDropdown label="Type filter" value={type} onChange={setType} allLabel="All types" options={types} />}<FilterDropdown label="Rarity filter" value={rarity} onChange={setRarity} allLabel="All rarities" options={RARITIES} /></>}>
           {shown.length === 0 ? (
             <EmptyState icon={faBagShopping} title="No store items" message="Run the seed to create the catalog." />
           ) : (

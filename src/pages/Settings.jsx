@@ -34,7 +34,7 @@ function NumField({ label, value, onChange, min = 0, max, ariaLabel }) {
     </label>
   );
 }
-const hasError = (v, min = 0, max) => v !== undefined && v !== null && (v === '' || Number.isNaN(Number(v)) || Number(v) < min || (max !== undefined && Number(v) > max));
+const hasError = (v, min = 0, max, int = false) => v !== undefined && v !== null && (v === '' || Number.isNaN(Number(v)) || Number(v) < min || (max !== undefined && Number(v) > max) || (int && !Number.isInteger(Number(v))));
 
 /** Backend settings are keyed groups: robots.config, game.settings, general.settings, rewards.settings. */
 export default function Settings() {
@@ -86,7 +86,8 @@ export default function Settings() {
   };
 
   const invalid = hasError(robots.waitSeconds, 0, 600) || hasError(game.turnTimeoutSeconds) || hasError(game.reconnectWindowSeconds)
-    || hasError(game.trickPauseMs, 0, 10000) || (general.appName !== undefined && !String(general.appName).trim())
+    || hasError(game.trickPauseMs, 0, 10000)
+    || hasError(game.winTarget, 3, 12, true) || hasError(game.maxRounds, 6, 200, true) || hasError(game.eventDelayMs, 0, 15000, true) || (general.appName !== undefined && !String(general.appName).trim())
     || (rewards && (REWARD_FIELDS.some(([k]) => hasError(rewards[k])) || XP_FIELDS.some(([k]) => hasError(rewards.xp?.[k]))
       || (rewards.dailyRewards || []).some((n) => hasError(n))));
 
@@ -99,6 +100,9 @@ export default function Settings() {
         turnTimeoutSeconds: game.turnTimeoutSeconds,
         reconnectWindowSeconds: game.reconnectWindowSeconds,
         trickPauseMs: game.trickPauseMs,
+        winTarget: game.winTarget,
+        maxRounds: game.maxRounds,
+        eventDelayMs: game.eventDelayMs,
         chatEnabled: Boolean(game.chatEnabled),
       },
       'general.settings': {
@@ -164,15 +168,19 @@ export default function Settings() {
                 <NumField label="Turn timeout (sec)" value={game.turnTimeoutSeconds} onChange={num('game.settings', 'turnTimeoutSeconds')} />
                 <NumField label="Reconnect window (sec)" value={game.reconnectWindowSeconds} onChange={num('game.settings', 'reconnectWindowSeconds')} />
                 <NumField label="Trick-win pause (ms)" max={10000} ariaLabel="trickPauseMs" value={game.trickPauseMs} onChange={num('game.settings', 'trickPauseMs')} />
+                <NumField label="Win target: first to + (3-12)" min={3} max={12} ariaLabel="winTarget" value={game.winTarget} onChange={num('game.settings', 'winTarget')} />
+                <NumField label="Safety cap: max rounds (6-200)" min={6} max={200} ariaLabel="maxRounds" value={game.maxRounds} onChange={num('game.settings', 'maxRounds')} />
+                <NumField label="Event pause (ms, 0-15000)" max={15000} ariaLabel="eventDelayMs" value={game.eventDelayMs} onChange={num('game.settings', 'eventDelayMs')} />
+                <p className="muted">Win target and max rounds apply to new matches only. The event pause holds the table after round/match results, trump reveal, pair, double and bid-won announcements.</p>
                 <Toggle label="In-game chat enabled" checked={game.chatEnabled} onChange={(v) => group('game.settings', 'chatEnabled', v)} />
               </div>
             </Card>
             <Card title={profile ? `Default rule profile - ${profile.name}` : 'Default rule profile'}>
-              <p className="muted">Bid limits are read-only. Match (6-round) rules are on the Match tab.</p>
+              <p className="muted">Bid limits are read-only. Match rules are on the Match tab.</p>
               <dl className="kv">
                 <div><dt>Minimum bid</dt><dd>{rules.minBid ?? '-'}</dd></div>
                 <div><dt>Maximum bid</dt><dd>{rules.maxBid ?? '-'}</dd></div>
-                <div><dt>Match target score</dt><dd>{rules.targetScore ?? '-'}</dd></div>
+                <div><dt>Win target (first to +)</dt><dd>{game.winTarget ?? rules.targetScore ?? '-'}</dd></div>
                 <div><dt>Last trick bonus</dt><dd>{rules.lastTrickBonus ?? '-'}</dd></div>
               </dl>
             </Card>
@@ -210,20 +218,9 @@ export default function Settings() {
 
           <div {...show('match')}>
             {profile ? (
-              <Card title="6-round match rules">
+              <Card title="Match rules (first to +target)">
                 <div className="form form-grid" data-testid="match-rules">
-                  <label>Rounds per match
-                    <input type="number" min="1" max="20" aria-label="matchRounds" value={rule.matchRounds ?? ''} onChange={ruleNum('matchRounds')} />
-                  </label>
-                  <label>Tie-break
-                    <select aria-label="tieBreak" value={rule.tieBreak ?? 'EXTRA_ROUND'} onChange={(e) => setRule('tieBreak', e.target.value)}>
-                      <option value="EXTRA_ROUND">Extra round</option>
-                      <option value="DRAW">Draw</option>
-                    </select>
-                  </label>
-                  <label>Max extra rounds
-                    <input type="number" min="0" max="5" aria-label="maxExtraRounds" value={rule.maxExtraRounds ?? ''} onChange={ruleNum('maxExtraRounds')} />
-                  </label>
+                  <p className="muted" data-testid="match-ending-note">A match has no fixed number of rounds: it ends when a team reaches +{game.winTarget ?? 6} (or the other team reaches -{game.winTarget ?? 6}). Set the target and the safety cap in Game rules.</p>
                   <label className="check">
                     <input type="checkbox" aria-label="enableDouble" checked={Boolean(rule.enableDouble)} onChange={(e) => setRule('enableDouble', e.target.checked)} /> Enable double / redouble
                   </label>
@@ -245,7 +242,7 @@ export default function Settings() {
                   </div>
                 </Can>
               </Card>
-            ) : <Card title="6-round match rules"><p className="muted">No rule profile was returned by the server.</p></Card>}
+            ) : <Card title="Match rules (first to +target)"><p className="muted">No rule profile was returned by the server.</p></Card>}
           </div>
 
           <div {...show('robots')}>

@@ -37,4 +37,13 @@ describe('store catalog admin page', () => {
     await userEvent.click(save);
     await waitFor(() => expect(rewardsAdminApi.updateStoreItem).toHaveBeenCalledWith('ocean-blue', expect.objectContaining({ price: 99, rarity: 'RARE', active: false })));
   });
+
+  it('shows the new premium table themes and filters by rarity', async () => {
+    rewardsAdminApi.storeItems.mockResolvedValue({ data: [...items, { key: 'golden-sultan', type: 'TABLE_THEME', name: 'Golden Sultan', price: 5000, minLevel: 12, rarity: 'LEGENDARY', active: true }, { key: 'royal-velvet', type: 'TABLE_THEME', name: 'Royal Velvet', price: 2000, minLevel: 6, rarity: 'EPIC', active: true }] });
+    renderWithProviders(<StoreCatalog />, { auth: adminState('ADMIN', ['settings.view', 'settings.edit']) });
+    expect(await screen.findByTestId('store-row-golden-sultan')).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Rarity filter'), 'EPIC');
+    expect(screen.queryByTestId('store-row-golden-sultan')).toBeNull();
+    expect(screen.getByTestId('store-row-royal-velvet')).toBeInTheDocument();
+  });
 });
