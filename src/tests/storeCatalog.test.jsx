@@ -11,6 +11,8 @@ vi.mock('../api/rewardsAdminApi', () => {
 import { rewardsAdminApi } from '../api/rewardsAdminApi';
 import StoreCatalog from '../pages/StoreCatalog';
 
+const openAll = async () => userEvent.click(await screen.findByRole('button', { name: /All items/ }));
+
 const items = [
   { key: 'ocean-blue', type: 'CARD_BACK', name: 'Ocean Blue', price: 150, minLevel: 1, rarity: 'COMMON', active: true },
   { key: 'dragon', type: 'CARD_BACK', name: 'Dragon', price: 1500, minLevel: 8, rarity: 'LEGENDARY', active: true },
@@ -26,6 +28,7 @@ describe('store catalog admin page', () => {
   it('lists items and saves a price / rarity / active change', async () => {
     rewardsAdminApi.updateStoreItem.mockResolvedValue({ data: { ...items[0], price: 99, rarity: 'RARE', active: false } });
     renderWithProviders(<StoreCatalog />, { auth: adminState('ADMIN', ['settings.view', 'settings.edit']) });
+    await openAll();
     await userEvent.click(await screen.findByRole('button', { name: /Table view/ }));
     const price = await screen.findByLabelText('ocean-blue price');
     expect(screen.getByLabelText('dragon rarity')).toHaveValue('LEGENDARY');
@@ -43,6 +46,7 @@ describe('store catalog admin page', () => {
   it('shows the new premium table themes and filters by rarity', async () => {
     rewardsAdminApi.storeItems.mockResolvedValue({ data: [...items, { key: 'golden-sultan', type: 'TABLE_THEME', name: 'Golden Sultan', price: 5000, minLevel: 12, rarity: 'LEGENDARY', active: true }, { key: 'royal-velvet', type: 'TABLE_THEME', name: 'Royal Velvet', price: 2000, minLevel: 6, rarity: 'EPIC', active: true }] });
     renderWithProviders(<StoreCatalog />, { auth: adminState('ADMIN', ['settings.view', 'settings.edit']) });
+    await openAll();
     await userEvent.click(await screen.findByRole('button', { name: /Table view/ }));
     expect(await screen.findByTestId('store-row-golden-sultan')).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('Rarity filter'), 'EPIC');
@@ -64,6 +68,7 @@ describe('store graphics', () => {
 
   it('draws every kind of item as inline SVG (no images) with a rarity glow', async () => {
     renderWithProviders(<StoreCatalog />, { auth });
+    await openAll();
     expect(await screen.findByTestId('store-grid')).toBeInTheDocument();
     for (const key of ['ocean-blue', 'golden-crown', 'royal-gold', 'royal-velvet', 'four-colour']) {
       const art = screen.getByTestId(`art-${key}`);
@@ -85,6 +90,7 @@ describe('store graphics', () => {
 
   it('filters by type, rarity and status in the grid', async () => {
     renderWithProviders(<StoreCatalog />, { auth });
+    await openAll();
     await screen.findByTestId('store-grid');
     await userEvent.selectOptions(screen.getByLabelText('Status filter'), 'disabled');
     expect(screen.getByTestId('tile-royal-gold')).toBeInTheDocument();
@@ -102,6 +108,7 @@ describe('store graphics', () => {
   it('opens a preview drawer with details and saves an edit from it', async () => {
     rewardsAdminApi.updateStoreItem.mockResolvedValue({ data: { ...all[0], price: 120 } });
     renderWithProviders(<StoreCatalog />, { auth });
+    await openAll();
     await userEvent.click(await screen.findByTestId('tile-ocean-blue'));
     const drawer = await screen.findByTestId('store-drawer');
     expect(drawer).toHaveTextContent('Card back');
@@ -117,6 +124,7 @@ describe('store graphics', () => {
 
   it('view-only admins cannot edit from the drawer', async () => {
     renderWithProviders(<StoreCatalog />, { auth: adminState('MODERATOR', ['settings.view']) });
+    await openAll();
     await userEvent.click(await screen.findByTestId('tile-ocean-blue'));
     expect(await screen.findByText(/view this item but not change it/)).toBeInTheDocument();
     expect(screen.queryByLabelText('Item price')).toBeNull();
