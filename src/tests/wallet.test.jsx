@@ -39,11 +39,13 @@ describe('admin wallet adjust form', () => {
     await screen.findByTestId('wallet-balance');
     const submit = screen.getByRole('button', { name: /adjust coins/i });
     await userEvent.click(submit);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/non-zero/i);
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts[0]).toHaveTextContent(/enter an amount/i);
+    expect(screen.getByLabelText('Amount')).toHaveFocus();
     expect(rewardsAdminApi.adjust).not.toHaveBeenCalled();
     await userEvent.type(screen.getByLabelText('Amount'), '250');
     await userEvent.click(submit);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/reason/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/reason is required/i);
     await userEvent.type(screen.getByLabelText('Reason'), 'Goodwill');
     await userEvent.click(submit);
     await waitFor(() => expect(rewardsAdminApi.adjust).toHaveBeenCalledWith('u1', { amount: 250, reason: 'Goodwill' }));

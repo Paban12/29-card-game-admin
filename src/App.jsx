@@ -15,7 +15,10 @@ import Reports from './pages/Reports';
 import Robots from './pages/Robots';
 import Roles from './pages/Roles';
 import Settings from './pages/Settings';
-import AuditLogs from './pages/AuditLogs';
+import { AuditHistory, CoinHistory, GameHistory, PurchaseHistory, RobotHistory } from './pages/History';
+import PlayerLookup from './pages/PlayerLookup';
+import Broadcast from './pages/Broadcast';
+import DataExport from './pages/DataExport';
 import Achievements from './pages/Achievements';
 import StoreCatalog from './pages/StoreCatalog';
 
@@ -49,7 +52,14 @@ export default function App() {
         <Route path="settings" element={guard('settings.view', <Settings />)} />
         <Route path="achievements" element={guard('settings.edit', <Achievements />)} />
         <Route path="store" element={guard('settings.edit', <StoreCatalog />)} />
-        <Route path="audit-logs" element={guard('audit.view', <AuditLogs />)} />
+        <Route path="players" element={guard('users.view', <PlayerLookup />)} />
+        <Route path="game-history" element={guard('games.view', <GameHistory />)} />
+        <Route path="coin-history" element={guard('users.view', <CoinHistory />)} />
+        <Route path="purchases" element={guard('users.view', <PurchaseHistory />)} />
+        <Route path="robot-history" element={guard('games.view', <RobotHistory />)} />
+        <Route path="broadcast" element={guard('settings.edit', <Broadcast />)} />
+        <Route path="export" element={guard('reports.export', <DataExport />)} />
+        <Route path="audit-logs" element={guard('audit.view', <AuditHistory />)} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

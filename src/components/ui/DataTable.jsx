@@ -85,7 +85,7 @@ export function DataTable({
       </td></tr>
     );
   } else if (rows.length === 0) {
-    body = <tr><td colSpan={colCount} className="muted center">{empty}</td></tr>;
+    body = <tr><td colSpan={colCount} className="muted center"><EmptyState cards={['AS', 'KH', 'QD']} title={empty} /></td></tr>;
   } else {
     body = rows.map((r, i) => {
       const actions = rowActions ? rowActions(r).filter((a) => !a.hidden) : [];

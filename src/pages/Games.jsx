@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fetchActiveGames, fetchGameById, fetchGames } from '../features/games/gamesSlice';
 import { faEye } from '@fortawesome/free-solid-svg-icons';
 import { Badge, Card, DataTable, FilterDropdown, KeyValues, LoadingSkeleton, MiniTable, PageHeader, Pagination, Tabs } from '../components/ui';
+import LiveTable from '../components/cards/LiveTable';
 import { fmtDate } from '../utils/helpers';
 
 export const fmtRound = (r) => {
@@ -46,6 +47,11 @@ export default function Games() {
             <FilterDropdown label="Status filter" value={q.status} onChange={(v) => setQ({ ...q, status: v, page: 1 })} allLabel="All statuses" options={['PLAYING', 'COMPLETED', 'CANCELLED']} />
           )}
         </div>
+        {view === 'active' && active.length > 0 && (
+          <div className="live-tables" aria-label="Live card tables">
+            {active.slice(0, 6).map((g) => <LiveTable key={g.id || g.gameId} game={g} />)}
+          </div>
+        )}
         <DataTable columns={columns} rows={view === 'active' ? active : items} loading={view === 'all' && status === 'loading'}
           onRowClick={(r) => navigate(`/games/${r.id || r.gameId}`)} empty="No games"
           rowActions={(r) => [{ label: 'View details', icon: faEye, onClick: () => navigate(`/games/${r.id || r.gameId}`) }]} />

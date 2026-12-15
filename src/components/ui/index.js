@@ -9,3 +9,4 @@ export {
 } from './DataTable';
 export { default as ChartCard, StatCard, COLORS, RANGES, trendPercent } from './Charts';
 export { default as Breadcrumb, ToastNotification } from './Breadcrumb';
+export { default as CountUp } from './CountUp';

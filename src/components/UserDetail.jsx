@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import useFormValidation from '../hooks/useFormValidation';
+import { TextField } from './form/Fields';
+import PlayerTimeline from './history/PlayerTimeline';
+import { email, mobile, maxLen, required } from '../utils/validators';
 import { fetchUserById, fetchUserSub, updateUser, userAction } from '../features/users/usersSlice';
 import Can from './Can';
 import UserWallet from './UserWallet';
 import { Avatar, Badge, ConfirmationDialog, KeyValues, LoadingSkeleton, MiniTable, Tabs } from './ui';
 
+const PROFILE_SCHEMA = { displayName: [maxLen(60)], email: [required('Email is required'), email(), maxLen(160)], mobile: [mobile()] };
+
 const TABS = [
   { key: 'profile', label: 'Profile' },
+  { key: 'timeline', label: 'Timeline' },
   { key: 'stats', label: 'Stats' },
   { key: 'wallet', label: 'Wallet' },
   { key: 'games', label: 'Game history' },
@@ -27,7 +34,6 @@ export default function UserDetail({ id }) {
   const dispatch = useDispatch();
   const { selected: user, selectedStatus, sub, subStatus, saving } = useSelector((s) => s.users);
   const [tab, setTab] = useState('profile');
-  const [form, setForm] = useState({});
   const [confirm, setConfirm] = useState(null);
 
   useEffect(() => {
@@ -35,8 +41,13 @@ export default function UserDetail({ id }) {
     dispatch(fetchUserById(id));
   }, [id, dispatch]);
 
+  const profile = useFormValidation({
+    initial: { displayName: '', email: '', mobile: '' }, schema: PROFILE_SCHEMA, successMessage: 'User updated',
+    onSubmit: (data) => dispatch(updateUser({ id, data })),
+  });
+  const resetProfile = profile.reset;
   useEffect(() => {
-    if (user) setForm({ displayName: user.displayName || '', email: user.email || '', mobile: user.mobile || '' });
+    if (user) resetProfile({ displayName: user.displayName || user.profile?.displayName || '', email: user.email || '', mobile: user.mobile || '' });
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -45,12 +56,6 @@ export default function UserDetail({ id }) {
 
   if (selectedStatus === 'loading' && !user) return <LoadingSkeleton lines={6} />;
   if (!user) return <p className="muted">User not found</p>;
-
-  const save = async (e) => {
-    e.preventDefault();
-    const r = await dispatch(updateUser({ id, data: form }));
-    if (updateUser.fulfilled.match(r)) toast.success('User updated');
-  };
 
   const runAction = async (reason) => {
     const { action } = confirm;
@@ -84,16 +89,17 @@ export default function UserDetail({ id }) {
         <>
           <KeyValues data={user} keys={['id', 'username', 'email', 'mobile', 'displayName', 'status', 'online', 'blockedReason', 'createdAt', 'lastLoginAt']} />
           <Can permission="users.edit">
-            <form className="form" onSubmit={save}>
+            <form className="form" onSubmit={profile.handleSubmit} noValidate aria-label="Edit profile">
               <h4>Edit profile</h4>
-              <label>Display name<input value={form.displayName || ''} onChange={(e) => setForm({ ...form, displayName: e.target.value })} /></label>
-              <label>Email<input type="email" value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-              <label>Mobile<input value={form.mobile || ''} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></label>
-              <button className="btn btn-primary" disabled={saving}>Save changes</button>
+              <TextField label="Display name" f={profile.field('displayName')} maxLength={60} autoComplete="off" />
+              <TextField label="Email" f={profile.field('email')} type="email" maxLength={160} autoComplete="off" />
+              <TextField label="Mobile" f={profile.field('mobile')} inputMode="tel" hint="8 to 15 digits, optional +" autoComplete="off" />
+              <button className="btn btn-primary" disabled={saving || profile.submitting}>Save changes</button>
             </form>
           </Can>
         </>
       )}
+      {tab === 'timeline' && <PlayerTimeline userId={id} />}
       {tab === 'wallet' && <UserWallet id={id} />}
       {tab === 'stats' && <KeyValues data={user.stats || user} keys={user.stats ? undefined : ['level', 'gamesPlayed', 'gamesWon', 'gamesLost', 'totalPoints']} />}
       {['games', 'logins', 'activity', 'devices'].includes(tab) &&

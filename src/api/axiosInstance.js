@@ -4,6 +4,8 @@ import { tokenStorage } from '../utils/tokenStorage';
 
 export const API_URL = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:4000/api`;
 
+export const SESSION_EXPIRED_KEY = 'admin29.sessionExpired';
+
 const api = axios.create({ baseURL: API_URL, timeout: 20000 });
 
 const handlers = { onTokens: () => {}, onLogout: () => {} };
@@ -65,12 +67,13 @@ api.interceptors.response.use(
       } catch {
         tokenStorage.clear();
         handlers.onLogout();
-        toast.error('Session expired. Please sign in again.', { toastId: 'session-expired' });
+        try { sessionStorage.setItem(SESSION_EXPIRED_KEY, '1'); } catch { /* storage unavailable */ }
         return Promise.reject(normalize(error));
       }
     }
     const err = normalize(error);
-    if (!original.silent) toast.error(err.message, { toastId: `err-${status}-${err.message}` });
+    const hasFieldErrors = Array.isArray(err.errors) && err.errors.length > 0;
+    if (!original.silent && !hasFieldErrors) toast.error(err.message, { toastId: `err-${status}-${err.message}` });
     return Promise.reject(err);
   }
 );

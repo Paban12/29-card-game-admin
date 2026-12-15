@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import useFormValidation from '../hooks/useFormValidation';
+import { TextField } from '../components/form/Fields';
+import { maxLen, minLen, required } from '../utils/validators';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faPen, faLock } from '@fortawesome/free-solid-svg-icons';
 import { createRole, fetchRoles, updateRole } from '../features/permissions/permissionsSlice';
@@ -15,39 +18,34 @@ const roleId = (r) => r.id || r.name;
 const isLocked = (r) => (r.key || r.name) === 'SUPER_ADMIN';
 
 /** Create / edit a role: name, description and permission toggles. */
+const ROLE_SCHEMA = { name: [required('Role name is required'), minLen(2), maxLen(80)], description: [maxLen(255)] };
+
 function RoleModal({ role, allPerms, saving, onClose, onSubmit }) {
   const editing = Boolean(role);
-  const [name, setName] = useState(role?.name || '');
-  const [description, setDescription] = useState(role?.description || '');
   const [perms, setPerms] = useState((role?.permissions || []).map(permKey));
-  const [error, setError] = useState('');
+  const form = useFormValidation({
+    initial: { name: role?.name || '', description: role?.description || '' }, schema: ROLE_SCHEMA,
+    successMessage: editing ? 'Role saved' : 'Role created',
+    onSubmit: (v) => onSubmit({ name: v.name, description: v.description, permissions: perms }),
+  });
   const toggle = (p, on) => setPerms((cur) => (on ? [...cur, p] : cur.filter((x) => x !== p)));
-  const submit = (e) => {
-    e.preventDefault();
-    if (name.trim().length < 2) return setError('Role name must be at least 2 characters');
-    setError('');
-    return onSubmit({ name: name.trim(), description: description.trim(), permissions: perms });
-  };
   return (
     <Modal open size="lg" title={editing ? `Edit role ${role.name}` : 'Create role'} onClose={onClose}>
-      <form className="form" onSubmit={submit} aria-label="Role form">
-        <Field label="Role name" error={error}>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-invalid={Boolean(error)} />
-        </Field>
-        <Field label="Description"><input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={160} /></Field>
+      <form className="form" onSubmit={form.handleSubmit} noValidate aria-label="Role form">
+        <TextField label="Role name" f={form.field('name')} maxLength={80} />
+        <TextField label="Description" f={form.field('description')} maxLength={255} />
         <h4>Permissions</h4>
         <div className="perm-grid">
           {allPerms.map((p) => <Toggle key={p} label={p} checked={perms.includes(p)} onChange={(on) => toggle(p, on)} />)}
         </div>
         <div className="form-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save role' : 'Create role'}</button>
+          <button className="btn btn-primary" disabled={saving || form.submitting}>{saving ? 'Saving...' : editing ? 'Save role' : 'Create role'}</button>
         </div>
       </form>
     </Modal>
   );
 }
-
 export default function Roles() {
   const dispatch = useDispatch();
   const { roles, permissions, status, saving } = useSelector((s) => s.permissions);
@@ -75,15 +73,12 @@ export default function Roles() {
   };
 
   const submitModal = async (data) => {
-    if (modal === 'create') {
-      const res = await dispatch(createRole({ key: data.name.toUpperCase().replace(/\s+/g, '_'), ...data }));
-      if (createRole.fulfilled.match(res)) { toast.success('Role created'); setModal(null); }
-    } else {
-      const res = await dispatch(updateRole({ id: roleId(modal), data }));
-      if (updateRole.fulfilled.match(res)) { toast.success(`${data.name} updated`); setModal(null); }
-    }
+    const res = modal === 'create'
+      ? await dispatch(createRole({ key: data.name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 40), ...data }))
+      : await dispatch(updateRole({ id: roleId(modal), data }));
+    if (res.meta.requestStatus === 'fulfilled') setModal(null);
+    return res;
   };
-
   return (
     <>
       <PageHeader title="Roles & permissions" subtitle="Toggle what each role can do, then save the role column"

@@ -5,6 +5,7 @@ import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from 'recharts';
 import { Card, EmptyState, LoadingSkeleton } from './Primitives';
+import CountUp from './CountUp';
 
 export const COLORS = ['#635bff', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#7c3aed'];
 export const RANGES = [7, 14, 30, 90];
@@ -23,7 +24,7 @@ export function StatCard({ label, value, icon, tone = 'indigo', hint, trend, tre
       <div className="stat-icon">{icon && <FontAwesomeIcon icon={icon} />}</div>
       <div>
         <div className="stat-label">{label}</div>
-        {loading ? <span className="skeleton" style={{ width: 64, height: 28 }} /> : <div className="stat-value" data-testid={`stat-${label}`}>{value}</div>}
+        {loading ? <span className="skeleton" style={{ width: 64, height: 28 }} /> : <div className="stat-value" data-testid={`stat-${label}`}>{typeof value === 'string' || typeof value === 'number' ? <CountUp value={value} /> : value}</div>}
         {hint && <div className="stat-hint">{hint}</div>}
         {hasTrend && !loading && (
           <div className="stat-trend" data-testid={`trend-${label}`}>

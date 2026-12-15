@@ -17,19 +17,25 @@ function Row({ item, saving, onSave }) {
   useEffect(() => setForm(pick(item)), [item]);
   const dirty = FIELDS.some((k) => form[k] !== item[k]);
   const num = (k) => (e) => setForm({ ...form, [k]: Number(e.target.value) });
+  const errs = {
+    name: String(form.name || '').trim().length < 2 ? 'Name needs 2 to 60 characters' : String(form.name).trim().length > 60 ? 'Name needs 2 to 60 characters' : '',
+    price: !Number.isInteger(form.price) || form.price < 0 || form.price > 10000000 ? 'Price: whole number, 0 to 10,000,000' : '',
+    minLevel: !Number.isInteger(form.minLevel) || form.minLevel < 1 || form.minLevel > 1000 ? 'Level: whole number, 1 to 1000' : '',
+  };
+  const invalid = Object.values(errs).some(Boolean);
   return (
     <tr data-testid={`store-row-${item.key}`}>
       <td data-label="Item"><code>{item.key}</code><br /><small className="muted">{item.type}</small></td>
-      <td data-label="Name"><input aria-label={`${item.key} name`} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></td>
-      <td data-label="Price (coins)"><input type="number" min="0" aria-label={`${item.key} price`} value={form.price} onChange={num('price')} style={{ width: 100 }} /></td>
-      <td data-label="Min level"><input type="number" min="1" aria-label={`${item.key} level`} value={form.minLevel} onChange={num('minLevel')} style={{ width: 80 }} /></td>
+      <td data-label="Name"><input aria-invalid={Boolean(errs.name) || undefined} maxLength={60} aria-label={`${item.key} name`} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></td>
+      <td data-label="Price (coins)"><input type="number" min="0" max="10000000" aria-invalid={Boolean(errs.price) || undefined} aria-label={`${item.key} price`} value={form.price} onChange={num('price')} style={{ width: 100 }} /></td>
+      <td data-label="Min level"><input type="number" min="1" max="1000" aria-invalid={Boolean(errs.minLevel) || undefined} aria-label={`${item.key} level`} value={form.minLevel} onChange={num('minLevel')} style={{ width: 80 }} /></td>
       <td data-label="Rarity">
         <select aria-label={`${item.key} rarity`} value={form.rarity} onChange={(e) => setForm({ ...form, rarity: e.target.value })}>
           {RARITIES.map((r) => <option key={r} value={r}>{r}</option>)}
         </select>
       </td>
       <td data-label="Enabled"><label className="check"><input type="checkbox" aria-label={`${item.key} active`} checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /></label></td>
-      <td data-label="Actions"><button type="button" className="btn btn-primary btn-sm" disabled={!dirty || saving} onClick={() => onSave(item.key, form)}>Save</button></td>
+      <td data-label="Actions"><button type="button" className="btn btn-primary btn-sm" disabled={!dirty || saving || invalid} title={invalid ? Object.values(errs).find(Boolean) : undefined} onClick={() => onSave(item.key, form)}>Save</button></td>
     </tr>
   );
 }

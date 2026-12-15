@@ -1,34 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
+import useFormValidation from '../hooks/useFormValidation';
+import { NumberField, TextField } from './form/Fields';
+import { integer, max, maxLen, min, minLen, notZero, required } from '../utils/validators';
 import { adjustUserWallet, fetchUserWallet } from '../features/rewards/rewardsAdminSlice';
 import Can from './Can';
 import { Card, LoadingSkeleton, MiniTable } from './ui';
 import { fmtNum } from '../utils/helpers';
 
+const LIMIT = 1000000;
+const ADJUST_SCHEMA = {
+  amount: [required('Enter an amount'), integer('Use a whole number of coins'), notZero('Amount cannot be zero'), min(-LIMIT, 'At most 1,000,000 coins can be removed at once'), max(LIMIT, 'At most 1,000,000 coins can be added at once')],
+  reason: [required('A reason is required'), minLen(3), maxLen(200)],
+};
+
 /** Wallet tab of the user detail: balance, ledger and the permission-gated "Adjust coins" form. */
 export default function UserWallet({ id }) {
   const dispatch = useDispatch();
   const { wallet, walletStatus, adjusting } = useSelector((s) => s.rewards);
-  const [amount, setAmount] = useState('');
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
 
   useEffect(() => { dispatch(fetchUserWallet(id)); }, [id, dispatch]);
 
+  const form = useFormValidation({
+    initial: { amount: '', reason: '' }, schema: ADJUST_SCHEMA, successMessage: 'Coins adjusted',
+    onSubmit: (v) => dispatch(adjustUserWallet({ id, amount: Number(v.amount), reason: v.reason })),
+  });
+  const { reset } = form;
+  const lastBalance = wallet?.balance;
   const submit = async (e) => {
-    e.preventDefault();
-    const n = Number(amount);
-    if (!Number.isInteger(n) || n === 0) return setError('Enter a non-zero whole number (negative removes coins)');
-    if (reason.trim().length < 3) return setError('A reason of at least 3 characters is required');
-    setError('');
-    const r = await dispatch(adjustUserWallet({ id, amount: n, reason: reason.trim() }));
-    if (adjustUserWallet.fulfilled.match(r)) {
-      toast.success(`Balance is now ${r.payload.balance}`);
-      setAmount('');
-      setReason('');
-    }
-    return undefined;
+    const res = await form.handleSubmit(e);
+    if (res.ok) reset();
   };
 
   if (walletStatus === 'loading' && !wallet) return <LoadingSkeleton lines={4} />;
@@ -43,12 +44,11 @@ export default function UserWallet({ id }) {
         <div><small>Level</small><div>{wallet.level?.level ?? '-'}</div></div>
       </div>
       <Can permission="users.edit">
-        <form className="form" onSubmit={submit} aria-label="Adjust coins">
+        <form className="form" onSubmit={submit} noValidate aria-label="Adjust coins">
           <h4>Adjust coins</h4>
-          <label>Amount<input type="number" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 250 or -100" /></label>
-          <label>Reason<input value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="Shown in the audit log" /></label>
-          {error && <div role="alert" className="error">{error}</div>}
-          <button className="btn btn-primary" disabled={adjusting}>{adjusting ? 'Saving...' : 'Adjust coins'}</button>
+          <NumberField label="Amount" f={form.field('amount')} step="1" placeholder="e.g. 250 or -100" hint={`Negative removes coins. Balance now .`} />
+          <TextField label="Reason" f={form.field('reason')} maxLength={200} placeholder="Shown in the audit log" />
+          <button className="btn btn-primary" disabled={adjusting || form.submitting}>{adjusting ? 'Saving...' : 'Adjust coins'}</button>
         </form>
       </Can>
       <Card title="Transactions"><MiniTable rows={rows} empty="No transactions" /></Card>

@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faInbox } from '@fortawesome/free-solid-svg-icons';
 import { fmtDate } from '../../utils/helpers';
+import { CardFan } from '../cards/PlayingCard';
 
 const SUCCESS = /^(ACTIVE|PLAYING|ONLINE|COMPLETED|ENABLED|TRUE|OPEN|MADE|YES|LIVE|GAME_PLAYING)$/i;
 const WARNING = /^(WAITING|STARTING|PENDING|BIDDING|DOUBLING|GAME_BIDDING|REVIEW)/i;
@@ -40,10 +41,10 @@ export function LoadingSkeleton({ lines = 3, height, className = '' }) {
   );
 }
 
-export function EmptyState({ icon = faInbox, title = 'Nothing here yet', message, action, className = '' }) {
+export function EmptyState({ icon = faInbox, title = 'Nothing here yet', message, action, className = '', cards }) {
   return (
     <div className={`empty-state ${className}`}>
-      <span className="empty-icon"><FontAwesomeIcon icon={icon} /></span>
+      {cards ? <CardFan cards={cards} width={34} /> : <span className="empty-icon"><FontAwesomeIcon icon={icon} /></span>}
       <h3>{title}</h3>
       {message && <p>{message}</p>}
       {action}

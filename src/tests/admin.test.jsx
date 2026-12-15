@@ -18,6 +18,12 @@ vi.mock('../api/dashboardApi', () => ({
     recent: vi.fn().mockResolvedValue({ data: { users: [], games: [], activity: [] } }),
   },
 }));
+vi.mock('../api/historyApi', () => ({
+  historyApi: {
+    insights: vi.fn().mockResolvedValue({ data: { topPlayers: [{ userId: 'u9', username: 'ace', displayName: 'Ace', level: 3, gamesPlayed: 4, gamesWon: 3, winRate: 75 }], coins: { inCirculation: 1200, totalEarned: 2000, totalSpent: 800, wallets: 5 } } }),
+    health: vi.fn().mockResolvedValue({ data: { status: 'ok', db: 'up', uptime: 3700 } }),
+  },
+}));
 vi.mock('../api/gamesApi', () => ({
   gamesApi: { list: vi.fn(), active: vi.fn().mockResolvedValue({ data: [] }), get: vi.fn() },
 }));
@@ -82,7 +88,7 @@ describe('admin login', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'x@y.com');
     await userEvent.type(screen.getByLabelText('Password'), 'bad');
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid credentials');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect email or password');
   });
 });
 

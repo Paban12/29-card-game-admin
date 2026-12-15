@@ -10,6 +10,7 @@ import { fetchActiveGames } from '../features/games/gamesSlice';
 import {
   Card, ChartCard, EmptyState, LoadingSkeleton, PageHeader, StatCard, StatusBadge, trendPercent,
 } from '../components/ui';
+import { DashboardHero, InsightsWidgets, SystemHealth } from '../components/DashboardWidgets';
 import { fmtDate, fmtNum } from '../utils/helpers';
 
 const pick = (o, ...keys) => {
@@ -80,6 +81,7 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title="Dashboard" subtitle={lastUpdated ? `Live - updated ${new Date(lastUpdated).toLocaleTimeString()}` : 'Platform overview'} />
+      <DashboardHero subtitle="Live numbers from your players, rooms and games" />
       {sections.map(([heading, cards]) => (
         <section key={heading} className="stat-section" aria-label={`${heading} statistics`}>
           <h4>{heading}</h4>
@@ -90,6 +92,9 @@ export default function Dashboard() {
           </div>
         </section>
       ))}
+
+      <InsightsWidgets />
+      <SystemHealth />
 
       <div className="grid-2">
         <ChartCard title="User registrations" type="area" data={charts.registrations} {...range} />

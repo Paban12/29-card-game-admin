@@ -6,7 +6,7 @@ export const apiThunk = (type, fn) =>
     try {
       return await fn(arg);
     } catch (e) {
-      return rejectWithValue(e?.message || 'Request failed');
+      return rejectWithValue(e?.message || 'Request failed', { fieldErrors: e?.errors, status: e?.status });
     }
   });
 

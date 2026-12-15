@@ -1,5 +1,6 @@
 import {
   faGauge, faUsers, faDoorOpen, faGamepad, faChartLine, faRobot, faUserShield, faGear, faClipboardList, faMedal, faBagShopping,
+  faClockRotateLeft, faCoins, faCartShopping, faMagnifyingGlassChart, faBullhorn, faFileExport, faMicrochip,
 } from '@fortawesome/free-solid-svg-icons';
 
 export const REPORT_TYPES = ['daily', 'weekly', 'monthly', 'users', 'rooms', 'games', 'robots'];
@@ -32,12 +33,16 @@ export const NAV = [
     to: '/settings', label: 'Settings', icon: faGear, permission: 'settings.view',
     children: SETTINGS_SECTIONS.map((s) => ({ to: `/settings?section=${s.key}`, label: s.label })),
   },
+  { to: '/broadcast', label: 'Broadcast', icon: faBullhorn, permission: 'settings.edit' },
+  { to: '/export', label: 'Data export', icon: faFileExport, permission: 'reports.export' },
   { to: '/audit-logs', label: 'Audit Logs', icon: faClipboardList, permission: 'audit.view' },
 ];
 
 const TITLES = {
   '': 'Dashboard', users: 'Users', rooms: 'Rooms', games: 'Live Games', reports: 'Reports', robots: 'Robots',
   roles: 'Roles & Permissions', achievements: 'Achievements', store: 'Store', settings: 'Settings', 'audit-logs': 'Audit Logs',
+  players: 'Player lookup', 'game-history': 'Game history', 'coin-history': 'Coin history', purchases: 'Store purchases', 'robot-history': 'Robot actions',
+  broadcast: 'Broadcast', export: 'Data export',
 };
 
 /** Breadcrumb trail + page title for a location. */
