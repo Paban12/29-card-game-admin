@@ -1,0 +1,59 @@
+// Store graphics, broadcast composer, staff matrix and shared helpers for the newer admin pages.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: $space-3; flex-wrap: wrap; }
+.view-toggle { display: inline-flex; gap: $space-1; }
+
+// ---------------------------------------------------------------- store art
+.item-art { display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 12px; line-height: 0;
+  &.glow-rare { box-shadow: 0 0 0 1px var(--glow), 0 0 10px rgba(56, 189, 248, 0.35); }
+  &.glow-epic { box-shadow: 0 0 0 1px var(--glow), 0 0 16px rgba(192, 132, 252, 0.6); }
+  &.glow-legendary { box-shadow: 0 0 0 1px var(--glow), 0 0 20px rgba(251, 191, 36, 0.7); animation: legend-pulse 2.6s ease-in-out infinite; } }
+@keyframes legend-pulse { 0%, 100% { box-shadow: 0 0 0 1px var(--glow), 0 0 14px rgba(251, 191, 36, 0.5); } 50% { box-shadow: 0 0 0 1px var(--glow), 0 0 28px rgba(251, 191, 36, 0.9); } }
+@media (prefers-reduced-motion: reduce) { .item-art.glow-legendary { animation: none; } }
+
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: $space-4; }
+.store-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: $space-2; padding: $space-4 $space-3 $space-3; border: 1px solid var(--border); border-radius: $radius; background: #fff; font: inherit; color: inherit; cursor: pointer; text-align: center;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  &:hover, &:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-lg); outline: none; border-color: $primary; }
+  &.rarity-epic { background: linear-gradient(180deg, rgba(192, 132, 252, 0.12), #fff 60%); }
+  &.rarity-legendary { background: linear-gradient(180deg, rgba(251, 191, 36, 0.16), #fff 60%); }
+  &.is-off { opacity: 0.6; }
+  .store-tile-name { font-weight: 650; }
+  .store-tile-meta { display: flex; align-items: center; justify-content: space-between; gap: $space-2; width: 100%; font-size: 13px; }
+  .store-tile-price { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #b45309; }
+  .store-tile-off { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #111827; color: #fff; } }
+.item-thumb { display: block; margin-bottom: 4px; padding: 0; border: 0; background: none; cursor: pointer; }
+.store-drawer { display: flex; flex-direction: column; gap: $space-4;
+  .drawer-stage { display: flex; flex-direction: column; align-items: center; gap: $space-3; padding: $space-5 $space-3; border-radius: $radius; background: radial-gradient(circle at 50% 30%, #f8fafc, #e2e8f0);
+    &.rarity-epic { background: radial-gradient(circle at 50% 30%, #f5ebff, #ddd0f5); }
+    &.rarity-legendary { background: radial-gradient(circle at 50% 30%, #fff8dc, #f6dd9b); } }
+  .drawer-hand { display: flex; gap: $space-2; flex-wrap: wrap; justify-content: center; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: $space-2 $space-3; margin: 0; dt { color: var(--muted); } dd { margin: 0; } } }
+
+// ---------------------------------------------------------------- broadcast
+.broadcast-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: $space-4; align-items: start; margin-bottom: $space-4;
+  @media (max-width: 960px) { grid-template-columns: 1fr; } }
+.audience-filters { border: 1px dashed var(--border); border-radius: $radius; padding: $space-3; legend { padding: 0 $space-2; font-size: 13px; font-weight: 600; } }
+.recipient-preview { display: flex; flex-wrap: wrap; gap: $space-2; align-items: baseline; padding: $space-3; border-radius: $radius; background: rgba($primary, 0.07); }
+.user-picker { display: flex; flex-direction: column; gap: $space-2; }
+.picker-results { list-style: none; margin: 0; padding: 4px; max-height: 190px; overflow-y: auto; border: 1px solid var(--border); border-radius: $radius;
+  button { width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; &:hover, &:focus-visible { background: rgba($primary, 0.09); outline: none; } } }
+.chips { display: flex; flex-wrap: wrap; gap: $space-2; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; background: rgba($primary, 0.12); font-size: 13px; font-weight: 600;
+  button { display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.08); cursor: pointer; } }
+
+.phone { width: 250px; margin: 0 auto; padding: 10px; border-radius: 34px; background: #0b1220; box-shadow: var(--shadow-lg);
+  .phone-notch { width: 90px; height: 16px; margin: 0 auto 6px; border-radius: 0 0 12px 12px; background: #1f2937; }
+  .phone-screen { min-height: 330px; padding: 12px; border-radius: 24px; background: linear-gradient(180deg, #0f4a33, #07120e); color: #eaf3ee; }
+  .phone-status { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 11px; opacity: 0.8; }
+  .phone-note { display: flex; gap: 10px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);
+    &.kind-promo .phone-note-icon { background: #f59e0b; } &.kind-maintenance .phone-note-icon { background: #ef4444; } &.kind-reward .phone-note-icon { background: #22c55e; } }
+  .phone-note-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #6366f1; color: #fff; }
+  .phone-note-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow-wrap: anywhere; font-size: 13px; b { font-size: 14px; } span { opacity: 0.85; } }
+  .phone-claim { align-self: flex-start; margin-top: 4px; padding: 3px 10px; border-radius: 999px; font-style: normal; font-weight: 700; font-size: 12px; color: #2a1a02; background: linear-gradient(135deg, #b45309, #fbbf24, #d97706); } }
+
+// ---------------------------------------------------------------- permission matrix
+.perm-matrix { th[scope='row'] { text-align: left; font-weight: 500; } .matrix-group th { background: rgba($primary, 0.08); text-transform: capitalize; text-align: left; }
+  .tick-yes { color: #059669; } .tick-no { color: #cbd5e1; } }

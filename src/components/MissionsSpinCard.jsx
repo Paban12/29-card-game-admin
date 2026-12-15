@@ -3,17 +3,16 @@ import { toast } from 'react-toastify';
 import rewardsAdminApi from '../api/rewardsAdminApi';
 import { Card } from './ui';
 import { useCan } from './Can';
+import MissionTemplates from './MissionTemplates';
 
-/** Daily mission templates (read-only) and the lucky-spin reward table (weights editable with settings.edit). */
+/** Daily mission templates (editable) and the lucky-spin reward table (weights editable with settings.edit). */
 export default function MissionsSpinCard() {
   const canEdit = useCan('settings.edit');
-  const [templates, setTemplates] = useState([]);
   const [spin, setSpin] = useState([]);
   const [weights, setWeights] = useState({});
 
   useEffect(() => {
     let alive = true;
-    rewardsAdminApi.missionTemplates().then((r) => { if (alive) setTemplates(r?.data || []); }).catch(() => {});
     rewardsAdminApi.spinTable().then((r) => { if (alive) setSpin(r?.data || []); }).catch(() => {});
     return () => { alive = false; };
   }, []);
@@ -30,19 +29,7 @@ export default function MissionsSpinCard() {
 
   return (
     <>
-      <Card title="Daily mission templates (read-only)">
-        <div className="table-wrap" style={{ overflowX: 'auto' }}>
-          <table className="table" data-testid="mission-templates">
-            <thead><tr><th>Mission</th><th>Metric</th><th>Target</th><th>Reward</th><th>Active</th></tr></thead>
-            <tbody>
-              {templates.map((t) => (
-                <tr key={t.key}><td><b>{t.title}</b><br /><small className="muted">{t.description}</small></td><td>{t.metric}</td><td>{t.target}</td><td>{t.rewardCoins} coins</td><td>{t.active ? 'Yes' : 'No'}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="muted">Each player gets 3 of these per day (reset at midnight Asia/Kolkata).</p>
-      </Card>
+      <MissionTemplates />
       <Card title="Lucky spin reward table">
         <div className="table-wrap" style={{ overflowX: 'auto' }}>
           <table className="table" data-testid="spin-table">

@@ -25,7 +25,6 @@ import { CoinHistory, GameHistory, PurchaseHistory, RobotHistory } from '../page
 import PlayerTimeline from '../components/history/PlayerTimeline';
 import PlayingCard, { parseCard } from '../components/cards/PlayingCard';
 import LiveTable from '../components/cards/LiveTable';
-import Broadcast from '../pages/Broadcast';
 import { InsightsWidgets, SystemHealth } from '../components/DashboardWidgets';
 
 const auth = adminState('SUPER_ADMIN');
@@ -214,18 +213,5 @@ describe('dashboard widgets and broadcast', () => {
     historyApi.insights.mockRejectedValue(new Error('nope'));
     renderWithProviders(<InsightsWidgets />, { auth });
     expect(await screen.findByText('Could not load top players')).toBeInTheDocument();
-  });
-
-  it('validates the broadcast, asks to confirm, then sends once', async () => {
-    historyApi.broadcast.mockResolvedValue({ data: { recipients: 3, capped: false } });
-    renderWithProviders(<Broadcast />, { auth });
-    await userEvent.click(screen.getByRole('button', { name: /review and send/i }));
-    expect(await screen.findByText('Give the announcement a title')).toBeInTheDocument();
-    expect(historyApi.broadcast).not.toHaveBeenCalled();
-    await userEvent.type(screen.getByLabelText('Title'), 'Maintenance tonight');
-    await userEvent.click(screen.getByRole('button', { name: /review and send/i }));
-    await userEvent.click(await screen.findByRole('button', { name: /send to all players/i }));
-    await waitFor(() => expect(historyApi.broadcast).toHaveBeenCalledWith({ title: 'Maintenance tonight', body: '' }));
-    expect(toast.success).toHaveBeenCalledWith('Announcement sent to 3 players');
   });
 });

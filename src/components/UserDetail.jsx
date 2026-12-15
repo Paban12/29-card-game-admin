@@ -73,10 +73,10 @@ export default function UserDetail({ id }) {
           <Badge value={user.status} />
         </div>
       </div>
-      <Can permission={['users.block', 'users.edit']}>
+      <Can permission="users.block">
         <div className="btn-row">
           {Object.entries(ACTIONS).filter(([, a]) => a.show(user.status)).map(([action, a]) => (
-            <Can key={action} permission={action === 'activate' || action === 'deactivate' ? 'users.edit' : 'users.block'}>
+            <Can key={action} permission="users.block">
               <button className={`btn btn-sm ${a.danger ? 'btn-danger-outline' : 'btn-outline'}`} onClick={() => setConfirm({ action, ...a })}>
                 {a.label}
               </button>

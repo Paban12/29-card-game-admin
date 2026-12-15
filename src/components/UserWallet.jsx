@@ -43,7 +43,7 @@ export default function UserWallet({ id }) {
         <div><small>Spent</small><div>{fmtNum(wallet.totalSpent)}</div></div>
         <div><small>Level</small><div>{wallet.level?.level ?? '-'}</div></div>
       </div>
-      <Can permission="users.edit">
+      <Can permission="wallet.adjust">
         <form className="form" onSubmit={submit} noValidate aria-label="Adjust coins">
           <h4>Adjust coins</h4>
           <NumberField label="Amount" f={form.field('amount')} step="1" placeholder="e.g. 250 or -100" hint={`Negative removes coins. Balance now .`} />

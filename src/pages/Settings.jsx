@@ -10,6 +10,7 @@ import { SETTINGS_SECTIONS } from '../components/layout/navConfig';
 import { fetchThemeCatalog } from '../features/rewards/rewardsAdminSlice';
 import GameRulesConfig from '../components/GameRulesConfig';
 import MissionsSpinCard from '../components/MissionsSpinCard';
+import MaintenanceCard from '../components/MaintenanceCard';
 
 const REWARD_FIELDS = [
   ['signupBonus', 'Signup bonus (coins)'], ['winCoins', 'Coins for winning a game'], ['roundWinCoins', 'Coins for winning a round'],
@@ -106,7 +107,6 @@ export default function Settings() {
         chatEnabled: Boolean(game.chatEnabled),
       },
       'general.settings': {
-        maintenanceMode: Boolean(general.maintenanceMode),
         registrationOpen: Boolean(general.registrationOpen),
         appName: general.appName,
       },
@@ -132,13 +132,13 @@ export default function Settings() {
       <form onSubmit={submit} aria-label="Settings form">
         <fieldset disabled={!canEdit} className="plain">
           <div {...show('general')}>
+            <MaintenanceCard />
             <Card title="Platform">
               <div className="form form-grid">
                 <label>App name
                   <input value={general.appName ?? ''} aria-invalid={general.appName !== undefined && !String(general.appName).trim()} onChange={(e) => group('general.settings', 'appName', e.target.value)} />
                   {general.appName !== undefined && !String(general.appName).trim() && <span className="field-error" role="alert">App name is required</span>}
                 </label>
-                <Toggle label="Maintenance mode" checked={general.maintenanceMode} onChange={(v) => group('general.settings', 'maintenanceMode', v)} />
                 <Toggle label="Registration open" checked={general.registrationOpen} onChange={(v) => group('general.settings', 'registrationOpen', v)} />
               </div>
             </Card>

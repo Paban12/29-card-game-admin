@@ -1,6 +1,6 @@
 import {
   faGauge, faUsers, faDoorOpen, faGamepad, faChartLine, faRobot, faUserShield, faGear, faClipboardList, faMedal, faBagShopping,
-  faClockRotateLeft, faCoins, faCartShopping, faMagnifyingGlassChart, faBullhorn, faFileExport, faMicrochip,
+  faClockRotateLeft, faCoins, faCartShopping, faMagnifyingGlassChart, faBullhorn, faFileExport, faMicrochip, faIdBadge,
 } from '@fortawesome/free-solid-svg-icons';
 
 export const REPORT_TYPES = ['daily', 'weekly', 'monthly', 'users', 'rooms', 'games', 'robots'];
@@ -26,6 +26,7 @@ export const NAV = [
     children: REPORT_TYPES.map((t) => ({ to: `/reports?type=${t}`, label: cap(t) })),
   },
   { to: '/robots', label: 'Robots', icon: faRobot, permission: 'robots.manage' },
+  { to: '/staff', label: 'Staff', icon: faIdBadge, permission: 'staff.view' },
   { to: '/roles', label: 'Roles & Permissions', icon: faUserShield, permission: 'roles.manage' },
   { to: '/achievements', label: 'Achievements', icon: faMedal, permission: 'settings.edit' },
   { to: '/store', label: 'Store', icon: faBagShopping, permission: 'settings.edit' },
@@ -33,7 +34,7 @@ export const NAV = [
     to: '/settings', label: 'Settings', icon: faGear, permission: 'settings.view',
     children: SETTINGS_SECTIONS.map((s) => ({ to: `/settings?section=${s.key}`, label: s.label })),
   },
-  { to: '/broadcast', label: 'Broadcast', icon: faBullhorn, permission: 'settings.edit' },
+  { to: '/broadcast', label: 'Broadcast', icon: faBullhorn, permission: 'broadcast.view' },
   { to: '/export', label: 'Data export', icon: faFileExport, permission: 'reports.export' },
   { to: '/audit-logs', label: 'Audit Logs', icon: faClipboardList, permission: 'audit.view' },
 ];
@@ -42,7 +43,7 @@ const TITLES = {
   '': 'Dashboard', users: 'Users', rooms: 'Rooms', games: 'Live Games', reports: 'Reports', robots: 'Robots',
   roles: 'Roles & Permissions', achievements: 'Achievements', store: 'Store', settings: 'Settings', 'audit-logs': 'Audit Logs',
   players: 'Player lookup', 'game-history': 'Game history', 'coin-history': 'Coin history', purchases: 'Store purchases', 'robot-history': 'Robot actions',
-  broadcast: 'Broadcast', export: 'Data export',
+  broadcast: 'Broadcast', export: 'Data export', staff: 'Staff',
 };
 
 /** Breadcrumb trail + page title for a location. */

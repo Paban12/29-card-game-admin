@@ -28,7 +28,7 @@ export const unwrapList = (payload) => {
 export const ALL_PERMISSIONS = [
   'dashboard.view', 'users.view', 'users.edit', 'users.block', 'rooms.view', 'rooms.manage',
   'games.view', 'games.manage', 'reports.view', 'reports.export', 'settings.view', 'settings.edit',
-  'robots.manage', 'roles.manage', 'audit.view',
+  'robots.manage', 'roles.manage', 'audit.view', 'staff.view', 'staff.manage', 'broadcast.view', 'broadcast.send', 'wallet.adjust',
 ];
 
 export const ROLES = ['SUPER_ADMIN', 'ADMIN', 'MODERATOR', 'SUPPORT'];

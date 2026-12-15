@@ -21,6 +21,7 @@ import Broadcast from './pages/Broadcast';
 import DataExport from './pages/DataExport';
 import Achievements from './pages/Achievements';
 import StoreCatalog from './pages/StoreCatalog';
+import Staff from './pages/Staff';
 
 const guard = (permission, el) => <ProtectedRoute permission={permission}>{el}</ProtectedRoute>;
 
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="games/:id" element={guard('games.view', <GameDetail />)} />
         <Route path="reports" element={guard('reports.view', <Reports />)} />
         <Route path="robots" element={guard('robots.manage', <Robots />)} />
+        <Route path="staff" element={guard('staff.view', <Staff />)} />
         <Route path="roles" element={guard('roles.manage', <Roles />)} />
         <Route path="settings" element={guard('settings.view', <Settings />)} />
         <Route path="achievements" element={guard('settings.edit', <Achievements />)} />
@@ -57,7 +59,7 @@ export default function App() {
         <Route path="coin-history" element={guard('users.view', <CoinHistory />)} />
         <Route path="purchases" element={guard('users.view', <PurchaseHistory />)} />
         <Route path="robot-history" element={guard('games.view', <RobotHistory />)} />
-        <Route path="broadcast" element={guard('settings.edit', <Broadcast />)} />
+        <Route path="broadcast" element={guard('broadcast.view', <Broadcast />)} />
         <Route path="export" element={guard('reports.export', <DataExport />)} />
         <Route path="audit-logs" element={guard('audit.view', <AuditHistory />)} />
       </Route>

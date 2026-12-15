@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 describe('admin wallet adjust form', () => {
-  it('hides the form without users.edit', async () => {
+  it('hides the form without wallet.adjust', async () => {
     renderWithProviders(<UserWallet id="u1" />, { auth: adminState('SUPPORT', ['users.view']) });
     expect(await screen.findByTestId('wallet-balance')).toHaveTextContent('500');
     expect(screen.queryByRole('form', { name: /adjust coins/i })).toBeNull();
@@ -35,7 +35,7 @@ describe('admin wallet adjust form', () => {
 
   it('validates, submits amount and reason, and updates the balance', async () => {
     rewardsAdminApi.adjust.mockResolvedValue({ data: { balance: 750, delta: 250, transaction: { id: 't2', amount: 250, type: 'ADMIN_ADJUST', balanceAfter: 750, createdAt: '2030-01-02T00:00:00Z', note: 'Goodwill' } } });
-    renderWithProviders(<UserWallet id="u1" />, { auth: adminState('ADMIN', ['users.view', 'users.edit']) });
+    renderWithProviders(<UserWallet id="u1" />, { auth: adminState('ADMIN', ['users.view', 'wallet.adjust']) });
     await screen.findByTestId('wallet-balance');
     const submit = screen.getByRole('button', { name: /adjust coins/i });
     await userEvent.click(submit);
